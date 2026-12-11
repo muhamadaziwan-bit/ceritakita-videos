@@ -1,7 +1,8 @@
 # Usage: python3 chatmeme.py script.json out.mp4
 # script.json: {"title1":"When your boss approves","title2":"your year-end leave","channel":"# team-chat","cta":"Tag your boss 😂",
 #   "people":{"B":{"name":"Encik Rahim - Boss","color":[200,80,60],"ini":"ER"},"M":{"name":"Me","color":[40,140,110],"ini":"ME"}},
-#   "msgs":[["B","hey"],["M","yes boss 🙏",1.2], ...]}
+#   "msgs":[["B","hey"],["M","yes boss 🙏",1.2], ...],
+#   optional hook shown big for the first ~2.8 s (also the cover): "hook1":"She found RM1,200 missing...","hook2":"and I had 1 minute to explain 😳"}
 import json, sys, os, subprocess, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 S=json.load(open(sys.argv[1])); OUT=sys.argv[2]
@@ -14,7 +15,8 @@ def font(n,s):
 fT=font("Poppins-Bold.ttf",58); fN=font("Poppins-Bold.ttf",40); fM=font("Poppins-Regular.ttf",42); fS=font("Poppins-Regular.ttf",28); fI=font("Poppins-Bold.ttf",34); fA=font("Anton-Regular.ttf",34)
 EP="/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"; EMO=ImageFont.truetype(EP,109) if os.path.exists(EP) else None
 P=S["people"]; msgs=S["msgs"]
-times=[]; t=1.0
+HOOK=float(S.get("hook_secs",2.8 if "hook1" in S else 1.0))
+times=[]; t=HOOK
 for i,m in enumerate(msgs):
     gap=m[2] if len(m)>2 else 0.55+0.035*len(m[1])
     if i: t+=gap
@@ -73,12 +75,16 @@ def frame(tn):
     if nx and times[nx[0]]-tn<0.6:
         nm=P[msgs[nx[0]][0]]["name"].split(" -")[0]; d.text((40,1790),f"{nm} is typing...",font=fS,fill=(165,165,170))
     if tn>END-1.6: d.text((W/2,1720),S.get("cta","Tag someone who needs to see this 😂").replace("😂",""),font=fN,fill=(255,214,10),anchor="mm")
-    if tn<1.0:
+    if tn<HOOK:
+        h1=S.get("hook1",S["title1"]); h2=S.get("hook2",S["title2"])
+        h1="".join(c for c in h1 if not is_emo(c)).strip(); h2="".join(c for c in h2 if not is_emo(c)).strip()
         fs=84
-        while fs>40 and max(d.textlength(S["title1"],font=font("Poppins-Bold.ttf",fs)),d.textlength(S["title2"],font=font("Poppins-Bold.ttf",fs)))>980: fs-=4
-        fC=font("Poppins-Bold.ttf",fs); d.rounded_rectangle([30,700,W-30,1180],radius=40,fill=(255,214,10))
-        d.text((W/2,870),S["title1"],font=fC,fill=(18,20,23),anchor="mm"); d.text((W/2,870+fs+24),S["title2"],font=fC,fill=(18,20,23),anchor="mm")
-        d.text((W/2,1100),"wait for the ending 😂".replace("😂",""),font=fN,fill=(60,60,60),anchor="mm")
+        while fs>40 and max(d.textlength(h1,font=font("Poppins-Bold.ttf",fs)),d.textlength(h2,font=font("Poppins-Bold.ttf",fs)))>980: fs-=4
+        fC=font("Poppins-Bold.ttf",fs); pop=1.0
+        x0=int(W/2-(W/2-30)*pop); y0=int(940-240*pop); y1=int(940+240*pop)
+        d.rounded_rectangle([x0,y0,W-x0,y1],radius=40,fill=(255,214,10))
+        d.text((W/2,870),h1,font=fC,fill=(18,20,23),anchor="mm"); d.text((W/2,870+fs+24),h2,font=fC,fill=(200,30,40) if "hook1" in S else (18,20,23),anchor="mm")
+        if int(tn*2)%2==0 or tn<1.0: d.text((W/2,1100),"wait for the ending",font=fN,fill=(60,60,60),anchor="mm")
     return im
 p=subprocess.Popen(f"ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p _v.mp4",shell=True,stdin=subprocess.PIPE)
 for i in range(int(END*FPS)): p.stdin.write(frame(i/FPS).tobytes())
