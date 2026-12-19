@@ -1,0 +1,82 @@
+{
+ "n": 2,
+ "voice": "af_bella",
+ "scenes": [
+  {
+   "emoji": [
+    "👋",
+    "🍛"
+   ],
+   "bg": [
+    "#ffcf5c",
+    "#ff7a3d"
+   ],
+   "cap": "In Malaysia, we don't say *how are you?*",
+   "say": "In Malaysia, we don't say, how are you?"
+  },
+  {
+   "emoji": [
+    "🍚"
+   ],
+   "bg": [
+    "#7fd8be",
+    "#1f8a70"
+   ],
+   "cap": "We ask: *dah makan?*",
+   "say": "We ask... dah mah-kahn? Have you eaten?"
+  },
+  {
+   "emoji": [
+    "🌙",
+    "🍳"
+   ],
+   "bg": [
+    "#5b6cff",
+    "#24206b"
+   ],
+   "cap": "Even at *midnight.*",
+   "say": "Even at midnight."
+  },
+  {
+   "emoji": [
+    "📱",
+    "👵"
+   ],
+   "bg": [
+    "#ffe29a",
+    "#f6a04d"
+   ],
+   "cap": "Mak texts it *before hello*",
+   "say": "Mak texts it, before she even says hello."
+  },
+  {
+   "emoji": [
+    "🙅",
+    "🍗",
+    "🍜"
+   ],
+   "bg": [
+    "#ff9a8b",
+    "#d6336c"
+   ],
+   "cap": "Say no... they *feed you anyway*",
+   "say": "Say no... and they feed you anyway."
+  },
+  {
+   "emoji": [
+    "💖"
+   ],
+   "bg": [
+    "#ffd1dc",
+    "#ff6f91"
+   ],
+   "cap": "Food is how we say *I love you*",
+   "say": "Because food is how we say, I love you."
+  }
+ ],
+ "question": [
+  "IS THIS NORMAL",
+  "IN YOUR COUNTRY?"
+ ],
+ "outro_say": "Is this normal in your country? Comment below, and follow for more."
+}
